@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trắc nghiệm Tiếng Anh 7 - Mạo từ</title>
+<style>
+body{font-family:Arial;background:#fff7ed;margin:0}
+.container{max-width:1000px;margin:auto;padding:20px}
+.card{background:#fff;padding:20px;border-radius:14px;box-shadow:0 6px 15px rgba(0,0,0,.1);margin-bottom:20px}
+h1{text-align:center;color:#ea580c}
+input,button{padding:10px;margin:6px 0;width:100%;border-radius:8px;border:1px solid #ccc}
+button{background:#ea580c;color:#fff;border:none;font-weight:bold}
+button:hover{background:#c2410c}
+.question{margin-bottom:15px;padding:10px;border-bottom:1px solid #ddd}
+.correct{color:green}
+.wrong{color:red}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #ccc;padding:8px;text-align:center}
+@media(max-width:600px){.container{padding:10px}}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Trắc nghiệm Mạo từ (a, an, the)</h1>
+<div id="start" class="card">
+<input id="name" placeholder="Nhập họ tên">
+<input id="class" placeholder="Nhập lớp">
+<button onclick="startQuiz()">Bắt đầu</button>
+</div>
+<div id="quiz" class="card" style="display:none"></div>
+<div id="result" class="card" style="display:none"></div>
+<div class="card">
+<h3>Bảng kết quả</h3>
+<table id="table"></table>
+<button onclick="clearData()">Xóa bảng</button>
+</div>
+</div>
+<script>
+const questions=[];
+function q(q,o,a){return{q,o,a}}
+
+// 50 câu mạo từ
+questions.push(
+q("I have ___ apple.",["a","an","the","no article"],1),
+q("She is ___ teacher.",["a","an","the","no article"],0),
+q("This is ___ sun.",["a","an","the","no article"],2),
+q("He bought ___ umbrella.",["a","an","the","no article"],1),
+q("We saw ___ dog.",["a","an","the","no article"],0)
+);
+
+// auto generate thêm câu tương tự
+for(let i=6;i<=50;i++){
+let type=i%4;
+if(type==0) questions.push(q(`Câu ${i}: I saw ___ elephant.`,["a","an","the","no article"],1));
+if(type==1) questions.push(q(`Câu ${i}: She has ___ car.`,["a","an","the","no article"],0));
+if(type==2) questions.push(q(`Câu ${i}: ___ moon is bright.`,["a","an","the","no article"],2));
+if(type==3) questions.push(q(`Câu ${i}: He is ___ honest boy.`,["a","an","the","no article"],1));
+}
+
+let answers=[];
+
+function startQuiz(){
+let name=document.getElementById("name").value;
+let cls=document.getElementById("class").value;
+if(!name||!cls){alert("Nhập đủ thông tin");return}
+document.getElementById("start").style.display="none";
+document.getElementById("quiz").style.display="block";
+renderQuiz();
+}
+
+function renderQuiz(){
+let html="";
+questions.forEach((item,i)=>{
+answers[i]=item.a;
+html+=`<div class='question'><b>${i+1}. ${item.q}</b><br>`;
+item.o.forEach((opt,j)=>{
+html+=`<label><input type='radio' name='q${i}' value='${j}'> ${opt}</label><br>`;
+});
+html+="</div>";
+});
+html+="<button onclick='submitQuiz()'>Nộp bài</button> <button onclick='location.reload()'>Làm lại</button>";
+document.getElementById("quiz").innerHTML=html;
+}
+
+function submitQuiz(){
+let correct=0; let detail="";
+questions.forEach((item,i)=>{
+let q=document.querySelector(`input[name=q${i}]:checked`);
+if(q && q.value==answers[i]){correct++;detail+=`<p class='correct'>Câu ${i+1}: Đúng</p>`}
+else{detail+=`<p class='wrong'>Câu ${i+1}: Sai (Đáp án: ${item.o[item.a]})</p>`}
+});
+let score=(correct/50*10).toFixed(2);
+let res=`<h3>Kết quả</h3><p>Đúng: ${correct}/50</p><p>Điểm: ${score}</p>${detail}`;
+document.getElementById("result").innerHTML=res;
+document.getElementById("result").style.display="block";
+saveResult(correct,score); loadTable();
+}
+
+function saveResult(c,s){
+let data=JSON.parse(localStorage.getItem("quizArticle")||"[]");
+data.push({name:document.getElementById("name").value,class:document.getElementById("class").value,correct:c,score:s,time:new Date().toLocaleString()});
+localStorage.setItem("quizArticle",JSON.stringify(data));
+}
+
+function loadTable(){
+let data=JSON.parse(localStorage.getItem("quizArticle")||"[]");
+let html="<tr><th>STT</th><th>Họ tên</th><th>Lớp</th><th>Đúng</th><th>Điểm</th><th>Thời gian</th></tr>";
+data.forEach((d,i)=>{html+=`<tr><td>${i+1}</td><td>${d.name}</td><td>${d.class}</td><td>${d.correct}</td><td>${d.score}</td><td>${d.time}</td></tr>`});
+document.getElementById("table").innerHTML=html;
+}
+
+function clearData(){localStorage.removeItem("quizArticle");loadTable();}
+loadTable();
+</script>
+</body>
+</html>
